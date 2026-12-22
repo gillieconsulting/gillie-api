@@ -115,12 +115,12 @@ export class GillieApi {
             params.apikey = this.config.publicKey;
             return params;
         }
-        params.apisalt = Math.round((new Date().getTime() / 1000)).toString(); // Unix time in seconds
+        this.addParam(params,"apisalt", Math.round((new Date().getTime() / 1000)).toString()); // Unix time in seconds
         // node.js and browsers have different crypto apis
         if (this.isBrowser) {
             const encoder = new TextEncoder();
             const data = encoder.encode(this.config.privateKey + this.config.publicKey + params.apisalt);
-            this.addParam(params, "apihash", await this.hex(window.crypto.subtle.digest('SHA-256', data)));
+            this.addParam(params, "apihash", this.hex(await window.crypto.subtle.digest('SHA-256', data)));
         } else {
             this.addParam(params, "apihash", createHash('sha256')
                 .update(this.config.privateKey + this.config.publicKey + params.apisalt)
