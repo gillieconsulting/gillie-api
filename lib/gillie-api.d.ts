@@ -57,6 +57,6 @@ export declare class GillieApi {
      *
      * @param params : Url query parameters
      */
-    addParams(params: any): any;
+    addParams(params: any): Promise<any>;
     private addParam;
 }

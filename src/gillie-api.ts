@@ -72,7 +72,7 @@ export class GillieApi {
 
     async execute(request: any) {
         request.url = this.config.host + request.url;
-        request.params = this.addParams(request.params);
+        request.params = await this.addParams(request.params);
         request.paramsSerializer = {
             indexes: null // array indexes format (null - no brackets, false (default) - empty brackets, true - brackets with indexes)
         };
@@ -105,7 +105,7 @@ export class GillieApi {
      * 
      * @param params : Url query parameters
      */
-    public addParams(params: any) {
+    public async addParams(params: any) {
         if (!params) {
             params = {};
         }
@@ -120,7 +120,7 @@ export class GillieApi {
         if (this.isBrowser) {
             const encoder = new TextEncoder();
             const data = encoder.encode(this.config.privateKey + this.config.publicKey + params.apisalt);
-            this.addParam(params, "apihash", this.hex(window.crypto.subtle.digest('SHA-256', data)));
+            this.addParam(params, "apihash", await this.hex(window.crypto.subtle.digest('SHA-256', data)));
         } else {
             this.addParam(params, "apihash", createHash('sha256')
                 .update(this.config.privateKey + this.config.publicKey + params.apisalt)
